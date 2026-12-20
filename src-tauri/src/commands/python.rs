@@ -111,7 +111,7 @@ pub async fn run_python(
         if let Some(stdout) = child.stdout.take() {
             let app = app.clone();
             threads.push(std::thread::spawn(move || {
-                for line in BufReader::new(stdout).lines().flatten() {
+                for line in BufReader::new(stdout).lines().map_while(Result::ok) {
                     let _ = app.emit(
                         "python-output",
                         OutputEvent {
@@ -125,7 +125,7 @@ pub async fn run_python(
         if let Some(stderr) = child.stderr.take() {
             let app = app.clone();
             threads.push(std::thread::spawn(move || {
-                for line in BufReader::new(stderr).lines().flatten() {
+                for line in BufReader::new(stderr).lines().map_while(Result::ok) {
                     let _ = app.emit(
                         "python-output",
                         OutputEvent {

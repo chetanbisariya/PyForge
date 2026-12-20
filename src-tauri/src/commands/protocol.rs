@@ -13,7 +13,7 @@
 //! user presses Debug).
 
 use crate::security::validate_interpreter;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::Mutex;
@@ -107,7 +107,7 @@ fn spawn_session(
     if let Some(stderr) = stderr {
         let app = app.clone();
         std::thread::spawn(move || {
-            for line in BufReader::new(stderr).lines().flatten() {
+            for line in BufReader::new(stderr).lines().map_while(Result::ok) {
                 if app.emit(&format!("{kind}-stderr"), line).is_err() {
                     break;
                 }
